@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Liquid Studio - Brand & Meme Creator</title>
+    <meta name="description" content="Create stunning brand graphics and memes for the Liquid crypto project">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        'liquid-bg': '#f5f5f7',
+                        'liquid-purple': '#7B61FF',
+                        'liquid-mint': '#00C853',
+                        'liquid-panel': '#ffffff',
+                    },
+                    fontFamily: {
+                        'inter': ['Inter', 'sans-serif'],
+                        'montserrat': ['Montserrat', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Google Fonts - Multiple font families -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700;800;900&family=Montserrat:wght@300;400;500;600;700;800;900&family=Oswald:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700&family=Poppins:wght@300;400;500;600;700;800&family=Righteous&family=Roboto:wght@300;400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <!-- Fabric.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.1/fabric.min.js"></script>
+
+    <!-- GSAP for animations -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+    <style>
+        /* CSS Variables for Theme */
+        :root {
+            --bg-primary: #f0f2f5;
+            --bg-secondary: #ffffff;
+            --bg-tertiary: #f5f5f7;
+            --text-primary: #1f2937;
+            --text-secondary: #374151;
+            --text-muted: #6b7280;
+            --border-color: #e5e7eb;
+            --border-hover: #d1d5db;
+            --shadow-color: rgba(0, 0, 0, 0.1);
+            --shadow-hover: rgba(0, 0, 0, 0.15);
+            --canvas-bg: #ffffff;
+            --input-bg: #ffffff;
+            --scrollbar-track: rgba(0, 0, 0, 0.02);
+            --scrollbar-thumb: rgba(0, 0, 0, 0.1);
+        }
+
+        /* Dark Theme Variables */
+        .dark {
+            --bg-primary: #0a0a0f;
+            --bg-secondary: #12121a;
+            --bg-tertiary: #1a1a24;
+            --text-primary: #f3f4f6;
+            --text-secondary: #d1d5db;
+            --text-muted: #9ca3af;
+            --border-color: #2d2d3a;
+            --border-hover: #3d3d4a;
+            --shadow-color: rgba(0, 0, 0, 0.3);
+            --shadow-hover: rgba(123, 97, 255, 0.2);
+            --canvas-bg: #1a1a24;
+            --input-bg: #1a1a24;
+            --scrollbar-track: rgba(255, 255, 255, 0.02);
+            --scrollbar-thumb: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            font-family: 'Inter', sans-serif;
+            transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+        }
+
+        .glass-panel {
+            background: var(--bg-secondary);
+            box-shadow: 0 1px 3px var(--shadow-color);
+            border: 1px solid var(--border-color);
+        }
+
+        .canvas-glow {
+            box-shadow: 0 4px 20px var(--shadow-color);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .canvas-glow:hover {
+            box-shadow: 0 8px 30px var(--shadow-hover);
+        }
+
+        .tab-active {
+            background: linear-gradient(135deg, rgba(123, 97, 255, 0.15), rgba(0, 200, 83, 0.1));
+            border-bottom: 2px solid #7B61FF;
+            color: #7B61FF !important;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #7B61FF, #5B41DF);
+            color: white;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 8px 30px rgba(123, 97, 255, 0.4);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0) scale(0.98);
+        }
+
+        .btn-secondary {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .btn-secondary:hover {
+            background: var(--border-color);
+            border-color: #7B61FF;
+            transform: translateY(-1px);
+        }
+
+        .asset-item {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            background: var(--bg-tertiary);
+        }
+
+        .asset-item:hover {
+            transform: scale(1.08) translateY(-4px);
+            border-color: rgba(123, 97, 255, 0.6);
+            box-shadow: 0 10px 30px rgba(123, 97, 255, 0.3);
+        }
+
+        .shape-btn {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            background: var(--bg-tertiary);
+        }
+
+        .shape-btn:hover {
+            background: rgba(123, 97, 255, 0.2);
+            border-color: rgba(123, 97, 255, 0.5);
+            transform: scale(1.05);
+        }
+
+        .gradient-preset {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .gradient-preset:hover {
+            border-color: #7B61FF;
+            transform: scale(1.15) rotate(5deg);
+            box-shadow: 0 5px 20px rgba(123, 97, 255, 0.4);
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: var(--border-color);
+            border-radius: 8px;
+            height: 6px;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #7B61FF, #00C853);
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+
+        input[type="color"] {
+            -webkit-appearance: none;
+            appearance: none;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            cursor: pointer;
+            background: transparent;
+        }
+
+        input[type="color"]::-webkit-color-swatch-wrapper {
+            padding: 0;
+        }
+
+        input[type="color"]::-webkit-color-swatch {
+            border: 2px solid var(--border-color);
+            border-radius: 6px;
+        }
+
+        select {
+            background: var(--input-bg);
+            border-color: var(--border-color);
+            color: var(--text-primary);
+        }
+
+        select:focus {
+            border-color: #7B61FF;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--scrollbar-track);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--scrollbar-thumb);
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(123, 97, 255, 0.5);
+        }
+
+        .sidebar-tab {
+            position: relative;
+            overflow: hidden;
+            color: var(--text-muted);
+        }
+
+        .sidebar-tab:hover {
+            color: var(--text-primary);
+        }
+
+        .sidebar-tab::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #7B61FF, #00FF94);
+            transition: all 0.3s ease;
+            transform: translateX(-50%);
+        }
+
+        .sidebar-tab.tab-active::after {
+            width: 80%;
+        }
+
+        @keyframes pulse-glow {
+
+            0%,
+            100% {
+                box-shadow: 0 0 20px rgba(123, 97, 255, 0.3);
+            }
+
+            50% {
+                box-shadow: 0 0 40px rgba(123, 97, 255, 0.5);
+            }
+        }
+
+        .pulse-animation {
+            animation: pulse-glow 2s ease-in-out infinite;
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        .float-animation {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease forwards;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        #canvas-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 100%;
+            background: var(--bg-primary);
+        }
+
+        #canvas-wrapper {
+            position: relative;
+            z-index: 1;
+            overflow: hidden;
+            background: var(--canvas-bg);
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            transition: box-shadow 0.3s ease, border-color 0.3s ease;
+        }
+
+        #canvas-wrapper:hover {
+            border-color: var(--border-hover);
+            box-shadow: 0 4px 12px var(--shadow-color);
+        }
+
+        #canvas-wrapper canvas {
+            outline: none;
+        }
+
+        /* Theme Toggle Button */
+        .theme-toggle {
+            position: relative;
+            width: 48px;
+            height: 24px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #374151, #1f2937);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            padding: 0;
+        }
+
+        .dark .theme-toggle {
+            background: linear-gradient(135deg, #7B61FF, #5B41DF);
+        }
+
+        .theme-toggle::before {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #fbbf24;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .dark .theme-toggle::before {
+            left: 26px;
+            background: #f3f4f6;
+        }
+
+        .theme-toggle-icon {
+            position: absolute;
+            top: 4px;
+            width: 16px;
+            height: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .sun-icon {
+            right: 4px;
+            opacity: 1;
+        }
+
+        .moon-icon {
+            left: 4px;
+            opacity: 0;
+        }
+
+        .dark .sun-icon {
+            opacity: 0;
+        }
+
+        .dark .moon-icon {
+            opacity: 1;
+        }
+
+        /* Dark mode specific text styling */
+        .dark .text-gray-400 {
+            color: #9ca3af;
+        }
+
+        .dark .text-gray-500 {
+            color: #6b7280;
+        }
+
+        .dark .text-gray-800 {
+            color: #f3f4f6;
+        }
+
+        .dark .border-gray-200 {
+            border-color: var(--border-color);
+        }
+
+        .dark .bg-gray-100 {
+            background-color: var(--bg-tertiary);
+        }
+
+        .dark .bg-white {
+            background-color: var(--bg-secondary);
+        }
+
+        /* Enhanced upload area for dark mode */
+        .dark .border-dashed {
+            border-color: var(--border-color);
+        }
+
+        .dark .border-dashed:hover {
+            border-color: #7B61FF;
+            background-color: rgba(123, 97, 255, 0.05);
+        }
+
+        /* Rotation Indicator */
+        .rotation-indicator {
+            position: absolute;
+            background: linear-gradient(135deg, #7B61FF, #5B41DF);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            pointer-events: none;
+            z-index: 1000;
+            box-shadow: 0 4px 15px rgba(123, 97, 255, 0.4);
+            transform: translate(-50%, -100%);
+            white-space: nowrap;
+            transition: opacity 0.15s ease;
+        }
+
+        .rotation-indicator::after {
+            content: '';
+            position: absolute;
+            bottom: -6px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-left: 6px solid transparent;
+            border-right: 6px solid transparent;
+            border-top: 6px solid #5B41DF;
+        }
+
+        .rotation-indicator.snapped {
+            background: linear-gradient(135deg, #00C853, #00A843);
+            box-shadow: 0 4px 15px rgba(0, 200, 83, 0.5);
+        }
+
+        .rotation-indicator.snapped::after {
+            border-top-color: #00A843;
+        }
+
+        /* Alignment Guide Lines */
+        .guide-line {
+            position: absolute;
+            background: #FF1493;
+            pointer-events: none;
+            z-index: 999;
+            opacity: 0.8;
+        }
+
+        .guide-line-h {
+            height: 1px;
+            left: 0;
+            right: 0;
+            width: 100%;
+            background: repeating-linear-gradient(90deg,
+                    #FF1493,
+                    #FF1493 4px,
+                    transparent 4px,
+                    transparent 8px);
+        }
+
+        .guide-line-v {
+            width: 1px;
+            top: 0;
+            bottom: 0;
+            height: 100%;
+            background: repeating-linear-gradient(180deg,
+                    #FF1493,
+                    #FF1493 4px,
+                    transparent 4px,
+                    transparent 8px);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+
+<body class="min-h-screen text-gray-800 overflow-hidden">
+
+    <!-- Top Toolbar -->
+    <header class="h-14 glass-panel border-b border-gray-200 flex items-center justify-between px-4 z-50">
+        <!-- Left: Logo -->
+        <div class="flex items-center gap-3">
+            <img src="./Assets/Logos/Favicon2-4K.png" alt="Liquid" class="w-8 h-8 rounded-lg object-contain">
+            <span
+                class="font-semibold text-lg bg-gradient-to-r from-liquid-purple to-liquid-mint bg-clip-text text-transparent">Liquid
+                Studio</span>
+        </div>
+
+        <!-- Center: Tools -->
+        <div class="flex items-center gap-2">
+            <!-- History -->
+            <div class="flex items-center gap-1 mr-4">
+                <button id="btn-undo" class="btn-secondary px-3 py-1.5 rounded-lg text-sm flex items-center gap-1.5"
+                    title="Undo (Ctrl+Z)">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" />
+                    </svg>
+                    Undo
+                </button>
+                <button id="btn-redo" class="btn-secondary px-3 py-1.5 rounded-lg text-sm flex items-center gap-1.5"
+                    title="Redo (Ctrl+Y)">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M21 10h-10a8 8 0 00-8 8v2M21 10l-6 6m6-6l-6-6" />
+                    </svg>
+                    Redo
+                </button>
+            </div>
+
+            <!-- Layer Controls -->
+            <div class="flex items-center gap-1 border-l border-gray-200 pl-4">
+                <button id="btn-bring-front" class="btn-secondary px-2 py-1.5 rounded-lg text-xs"
+                    title="Bring to Front">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M5 11l7-7 7 7M5 19l7-7 7 7" />
+                    </svg>
+                </button>
+                <button id="btn-move-up" class="btn-secondary px-2 py-1.5 rounded-lg text-xs" title="Move Up">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" />
+                    </svg>
+                </button>
+                <button id="btn-move-down" class="btn-secondary px-2 py-1.5 rounded-lg text-xs" title="Move Down">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                    </svg>
+                </button>
+                <button id="btn-send-back" class="btn-secondary px-2 py-1.5 rounded-lg text-xs" title="Send to Back">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M19 13l-7 7-7-7m14-8l-7 7-7-7" />
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Format Selector -->
+            <div class="flex items-center gap-2 border-l border-gray-200 pl-4">
+                <span class="text-xs text-gray-500">Format:</span>
+                <select id="canvas-format"
+                    class="bg-white border border-gray-200 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:border-liquid-purple transition-all">
+                    <option value="16:9">16:9 (1920×1080)</option>
+                    <option value="1:1">1:1 (1080×1080)</option>
+                    <option value="3:4">3:4 (810×1080)</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Right: Actions -->
+        <div class="flex items-center gap-3">
+            <!-- Theme Toggle -->
+            <button id="theme-toggle" class="theme-toggle" title="Toggle Dark Mode">
+                <svg class="theme-toggle-icon sun-icon" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill="#fbbf24" fill-rule="evenodd"
+                        d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z"
+                        clip-rule="evenodd"></path>
+                </svg>
+                <svg class="theme-toggle-icon moon-icon" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill="#f3f4f6" d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path>
+                </svg>
+            </button>
+            <button id="btn-clear"
+                class="btn-secondary px-3 py-1.5 rounded-lg text-sm flex items-center gap-1.5 text-red-400 hover:text-red-300">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                </svg>
+                Clear
+            </button>
+            <button id="btn-download"
+                class="btn-primary px-4 py-1.5 rounded-lg text-sm font-medium flex items-center gap-1.5">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                </svg>
+                Download PNG
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Layout -->
+    <div class="flex h-[calc(100vh-56px)]">
+
+        <!-- Left Sidebar -->
+        <aside class="w-72 glass-panel border-r border-gray-200 flex flex-col">
+            <!-- Tabs -->
+            <div class="flex border-b border-gray-200">
+                <button class="sidebar-tab tab-active flex-1 py-3 text-xs font-medium" data-tab="assets">Assets</button>
+                <button
+                    class="sidebar-tab flex-1 py-3 text-xs font-medium text-gray-500 hover:text-white transition-colors"
+                    data-tab="shapes">Shapes</button>
+                <button
+                    class="sidebar-tab flex-1 py-3 text-xs font-medium text-gray-500 hover:text-white transition-colors"
+                    data-tab="text">Text</button>
+                <button
+                    class="sidebar-tab flex-1 py-3 text-xs font-medium text-gray-500 hover:text-white transition-colors"
+                    data-tab="upload">Upload</button>
+                <button
+                    class="sidebar-tab flex-1 py-3 text-xs font-medium text-gray-500 hover:text-white transition-colors"
+                    data-tab="bg">BG</button>
+            </div>
+
+            <!-- Tab Content -->
+            <div class="flex-1 overflow-y-auto p-4">
+                <!-- Assets Tab -->
+                <div id="tab-assets" class="tab-content">
+                    <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">Mascots</h3>
+                    <div id="mascots-grid" class="grid grid-cols-2 gap-2 mb-6">
+                        <!-- Filled by JS -->
+                    </div>
+
+                    <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">Logos</h3>
+                    <div id="logos-grid" class="grid grid-cols-2 gap-2 mb-6">
+                        <!-- Filled by JS -->
+                    </div>
+
+                    <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">Textures (Overlay)
+                    </h3>
+                    <div id="textures-grid" class="grid grid-cols-2 gap-2">
+                        <!-- Filled by JS -->
+                    </div>
+                </div>
+
+                <!-- Shapes Tab -->
+                <div id="tab-shapes" class="tab-content hidden">
+                    <!-- Basic Shapes -->
+                    <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">Basic Shapes</h3>
+                    <div class="grid grid-cols-3 gap-2 mb-4">
+                        <button class="shape-btn p-3 rounded-xl border border-gray-200 flex flex-col items-center gap-1"
+                            data-shape="rect">
+                            <div class="w-8 h-6 border-2 border-liquid-purple rounded"></div>
+                            <span class="text-[10px]">Rectangle</span>
+                        </button>
+                        <button class="shape-btn p-3 rounded-xl border border-gray-200 flex flex-col items-center gap-1"
+                            data-shape="square">
+                            <div class="w-6 h-6 border-2 border-liquid-purple rounded"></div>
+                            <span class="text-[10px]">Square</span>
+                        </button>
+                        <button class="shape-btn p-3 rounded-xl border border-gray-200 flex flex-col items-center gap-1"
+                            data-shape="roundedRect">
+                            <div class="w-8 h-6 border-2 border-liquid-mint rounded-lg"></div>
+                            <span class="text-[10px]">Rounded</span>
+                        </button>
+                        <button class="shape-btn p-3 rounded-xl border border-gray-200 flex flex-col items-center gap-1"
+                            data-shape="circle">
+                            <div class="w-6 h-6 border-2 border-liquid-mint rounded-full"></div>
+                            <span class="text-[10px]">Circle</span>
+                        </button>
+                        <button class="shape-btn p-3 rounded-xl border border-gray-200 flex flex-col items-center gap-1"
+                            data-shape="oval">
+                            <div class="w-8 h-5 border-2 border-liquid-purple rounded-full"></div>
+                            <span class="text-[10px]">Oval</span>
+                        </button>
+                        <button class="shape-btn p-3 rounded-xl border border-gray-200 flex flex-col items-center gap-1"
+                            data-shape="triangle">
+                            <div
+                                class="w-0 h-0 border-l-[12px] border-r-[12px] border-b-[20px] border-l-transparent border-r-transparent border-b-liquid-purple">
+                            </div>
+                            <span class="text-[10px]">Triangle</span>
+                        </button>
+                    </div>
+
+                    <!-- Polygons -->
+                    <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">Polygons</h3>
+                    <div class="grid grid-cols-3 gap-2 mb-4">
+                        <button class="shape-btn p-3 rounded-xl border border-gray-200 flex flex-col items-center gap-1"
+                            data-shape="pentagon">
+                            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="#7B61FF" stroke-width="2">
+                                <polygon points="12,2 22,9 18,22 6,22 2,9" />
+                            </svg>
+                            <span class="text-[10px]">Pentagon</span>
+                        </button>
+                        <button class="shape-btn p-3 rounded-xl border border-gray-200 flex flex-col items-center gap-1"
+                            data-shape="hexagon">
+                            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="#00FF94" stroke-width="2">
+                                <polygon points="12,2 21,7 21,17 12,22 3,17 3,7" />
+                            </svg>
+                            <span class="text-[10px]">Hexagon</span>
+                        </button>
+                        <button class="shape-btn p-3 rounded-xl border border-gray-200 flex flex-col items-center gap-1"
+                            data-shape="octagon">
+                            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="#7B61FF" stroke-width="2">
+                                <polygon points="7,2 17,2 22,7 22,17 17,22 7,22 2,17 2,7" />
+                            </svg>
+                            <span class="text-[10px]">Octagon</span>
+                        </button>
+                        <button class="shape-btn p-3 rounded-xl border border-gray-200 flex flex-col items-center gap-1"
+                            data-shape="diamond">
+                            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="#00FF94" stroke-width="2">
+                                <polygon points="12,2 22,12 12,22 2,12" />
+                            </svg>
+                            <span class="text-[10px]">Diamond</span>
+                        </button>
+                        <button class="shape-btn p-3 rounded-xl border border-gray-200 flex flex-col items-center gap-1"
+                            data-shape="parallelogram">
+                            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="#7B61FF" stroke-width="2">
+                                <polygon points="6,4 22,4 18,20 2,20" />
+                            </svg>
+                            <span class="text-[10px]">Parallel</span>
+                        </button>
+                        <button class="shape-btn p-3 rounded-xl border border-gray-200 flex flex-col items-center gap-1"
+                            data-shape="trapezoid">
+                            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="#00FF94" stroke-width="2">
+                                <polygon points="6,6 18,6 22,18 2,18" />
+                            </svg>
+                            <span class="text-[10px]">Trapezoid</span>
+                        </button>
+                    </div>
+
+                    <!-- Lines & Arrows -->
+                    <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">Lines & Arrows</h3>
+                    <div class="grid grid-cols-3 gap-2 mb-4">
+                        <button class="shape-btn p-3 rounded-xl border border-gray-200 flex flex-col items-center gap-1"
+                            data-shape="line">
+                            <div class="w-8 h-0.5 bg-liquid-mint"></div>
+                            <span class="text-[10px]">Line</span>
+                        </button>
+                        <button class="shape-btn p-3 rounded-xl border border-gray-200 flex flex-col items-center gap-1"
+                            data-shape="dashedLine">
+                            <div class="w-8 h-0.5 border-t-2 border-dashed border-liquid-purple"></div>
+                            <span class="text-[10px]">Dashed</span>
+                        </button>
+                        <button class="shape-btn p-3 rounded-xl border border-gray-200 flex flex-col items-center gap-1"
+                            data-shape="arrow">
+                            <svg class="w-6 h-6" fill="none" stroke="#00FF94" stroke-width="2" viewBox="0 0 24 24">
+                                <path d="M5 12h14M12 5l7 7-7 7" />
+                            </svg>
+                            <span class="text-[10px]">Arrow</span>
+                        </button>
+                        <button class="shape-btn p-3 rounded-xl border border-gray-200 flex flex-col items-center gap-1"
+                            data-shape="doubleArrow">
+                            <svg class="w-6 h-6" fill="none" stroke="#7B61FF" stroke-width="2" viewBox="0 0 24 24">
+                                <path d="M7 12h10M7 12l4-4M7 12l4 4M17 12l-4-4M17 12l-4 4" />
+                            </svg>
+                            <span class="text-[10px]">Double</span>
+                        </button>
+                        <button class="shape-btn p-3 rounded-xl border border-gray-200 flex flex-col items-center gap-1"
+                            data-shape="curvedLine">
+                            <svg class="w-6 h-6" fill="none" stroke="#00FF94" stroke-width="2" viewBox="0 0 24 24">
+                                <path d="M4 20C4 12 20 12 20 4" />
+                            </svg>
+                            <span class="text-[10px]">Curved</span>
+                        </button>
+                        <button class="shape-btn p-3 rounded-xl border border-gray-200 flex flex-col items-center gap-1"
+                            data-shape="cornerArrow">
+                            <svg class="w-6 h-6" fill="none" stroke="#7B61FF" stroke-width="2" viewBox="0 0 24 24">
+                                <path d="M4 12h12v8M16 12l4-4M16 12l4 4" />
+                            </svg>
+                            <span class="text-[10px]">Corner</span>
+                        </button>
+                    </div>
+
+                    <!-- Decorative -->
+                    <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">Decorative</h3>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button class="shape-btn p-3 rounded-xl border border-gray-200 flex flex-col items-center gap-1"
+                            data-shape="star">
+                            <svg class="w-6 h-6" fill="none" stroke="#7B61FF" stroke-width="2" viewBox="0 0 24 24">
+                                <polygon points="12,2 15,9 22,9 17,14 19,22 12,18 5,22 7,14 2,9 9,9" />
+                            </svg>
+                            <span class="text-[10px]">Star</span>
+                        </button>
+                        <button class="shape-btn p-3 rounded-xl border border-gray-200 flex flex-col items-center gap-1"
+                            data-shape="heart">
+                            <svg class="w-6 h-6" fill="none" stroke="#FF6B9D" stroke-width="2" viewBox="0 0 24 24">
+                                <path
+                                    d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+                            </svg>
+                            <span class="text-[10px]">Heart</span>
+                        </button>
+                        <button class="shape-btn p-3 rounded-xl border border-gray-200 flex flex-col items-center gap-1"
+                            data-shape="cloud">
+                            <svg class="w-6 h-6" fill="none" stroke="#87CEEB" stroke-width="2" viewBox="0 0 24 24">
+                                <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z" />
+                            </svg>
+                            <span class="text-[10px]">Cloud</span>
+                        </button>
+                        <button class="shape-btn p-3 rounded-xl border border-gray-200 flex flex-col items-center gap-1"
+                            data-shape="drop">
+                            <svg class="w-6 h-6" fill="none" stroke="#00FF94" stroke-width="2" viewBox="0 0 24 24">
+                                <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
+                            </svg>
+                            <span class="text-[10px]">Drop</span>
+                        </button>
+                        <button class="shape-btn p-3 rounded-xl border border-gray-200 flex flex-col items-center gap-1"
+                            data-shape="lightning">
+                            <svg class="w-6 h-6" fill="none" stroke="#FFD700" stroke-width="2" viewBox="0 0 24 24">
+                                <polygon points="13,2 3,14 12,14 11,22 21,10 12,10" />
+                            </svg>
+                            <span class="text-[10px]">Lightning</span>
+                        </button>
+                        <button class="shape-btn p-3 rounded-xl border border-gray-200 flex flex-col items-center gap-1"
+                            data-shape="speechBubble">
+                            <svg class="w-6 h-6" fill="none" stroke="#7B61FF" stroke-width="2" viewBox="0 0 24 24">
+                                <path
+                                    d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+                            </svg>
+                            <span class="text-[10px]">Speech</span>
+                        </button>
+                        <button class="shape-btn p-3 rounded-xl border border-gray-200 flex flex-col items-center gap-1"
+                            data-shape="frame">
+                            <svg class="w-6 h-6" fill="none" stroke="#00FF94" stroke-width="2" viewBox="0 0 24 24">
+                                <rect x="3" y="3" width="18" height="18" rx="2" />
+                                <line x1="3" y1="9" x2="21" y2="9" />
+                                <line x1="9" y1="21" x2="9" y2="9" />
+                            </svg>
+                            <span class="text-[10px]">Frame</span>
+                        </button>
+                        <button class="shape-btn p-3 rounded-xl border border-gray-200 flex flex-col items-center gap-1"
+                            data-shape="cross">
+                            <svg class="w-6 h-6" fill="none" stroke="#7B61FF" stroke-width="2" viewBox="0 0 24 24">
+                                <line x1="12" y1="5" x2="12" y2="19" />
+                                <line x1="5" y1="12" x2="19" y2="12" />
+                            </svg>
+                            <span class="text-[10px]">Cross</span>
+                        </button>
+                        <button class="shape-btn p-3 rounded-xl border border-gray-200 flex flex-col items-center gap-1"
+                            data-shape="ring">
+                            <svg class="w-6 h-6" fill="none" stroke="#00FF94" stroke-width="2" viewBox="0 0 24 24">
+                                <circle cx="12" cy="12" r="10" />
+                                <circle cx="12" cy="12" r="5" />
+                            </svg>
+                            <span class="text-[10px]">Ring</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Text Tab -->
+                <div id="tab-text" class="tab-content hidden">
+                    <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">Add Text</h3>
+                    <div class="space-y-2">
+                        <button id="add-headline"
+                            class="w-full btn-secondary p-4 rounded-xl text-left hover:scale-[1.02] transition-transform">
+                            <span class="text-xl font-bold">Headline</span>
+                            <p class="text-xs text-gray-500 mt-1">Large, bold text</p>
+                        </button>
+                        <button id="add-subtext"
+                            class="w-full btn-secondary p-4 rounded-xl text-left hover:scale-[1.02] transition-transform">
+                            <span class="text-base">Subtext</span>
+                            <p class="text-xs text-gray-500 mt-1">Smaller body text</p>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Upload Tab -->
+                <div id="tab-upload" class="tab-content hidden">
+                    <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">Upload Image</h3>
+                    <label
+                        class="w-full h-40 border-2 border-dashed border-gray-300 rounded-xl flex flex-col items-center justify-center cursor-pointer hover:border-liquid-purple hover:bg-white transition-all hover:scale-[1.02]">
+                        <svg class="w-10 h-10 text-gray-500 mb-2 float-animation" fill="none" stroke="currentColor"
+                            viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                        </svg>
+                        <span class="text-sm text-gray-500">Click to upload</span>
+                        <span class="text-xs text-gray-500 mt-1">PNG, JPG, SVG</span>
+                        <input type="file" id="image-upload" class="hidden" accept="image/*">
+                    </label>
+                </div>
+
+                <!-- Background Tab -->
+                <div id="tab-bg" class="tab-content hidden">
+                    <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">Background Color</h3>
+                    <div class="flex items-center gap-3 mb-6">
+                        <input type="color" id="bg-color" value="#ffffff" class="w-12 h-12">
+                        <span id="bg-color-value" class="text-sm font-mono text-gray-500">#ffffff</span>
+                    </div>
+
+                    <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">Preset Gradients</h3>
+                    <div id="gradient-presets" class="grid grid-cols-5 gap-2">
+                        <!-- Filled by JS -->
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Canvas Area -->
+        <main id="canvas-container" class="flex-1 p-6 overflow-hidden bg-gray-100">
+            <div id="canvas-wrapper">
+                <canvas id="main-canvas"></canvas>
+                <!-- Rotation Indicator -->
+                <div id="rotation-indicator" class="rotation-indicator hidden">
+                    <span id="rotation-value">0°</span>
+                </div>
+                <!-- Alignment Guide Lines -->
+                <div id="guide-line-h" class="guide-line guide-line-h hidden"></div>
+                <div id="guide-line-v" class="guide-line guide-line-v hidden"></div>
+                <div id="guide-line-center-h" class="guide-line guide-line-h hidden"></div>
+                <div id="guide-line-center-v" class="guide-line guide-line-v hidden"></div>
+            </div>
+        </main>
+
+        <!-- Right Properties Panel -->
+        <aside id="properties-panel" class="w-72 glass-panel border-l border-gray-200 overflow-y-auto">
+            <div class="p-4">
+                <h2 class="text-sm font-semibold mb-4 flex items-center gap-2">
+                    <svg class="w-4 h-4 text-liquid-purple" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+                    </svg>
+                    Properties
+                </h2>
+
+                <!-- No Selection -->
+                <div id="props-none" class="props-content">
+                    <p class="text-sm text-gray-500 mb-4">Select an object on the canvas to edit its properties.</p>
+
+                    <div class="pt-4 border-t border-gray-200">
+                        <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">Canvas Background
+                        </h3>
+                        <div class="flex items-center gap-3">
+                            <input type="color" id="canvas-bg-color" value="#ffffff" class="w-12 h-12">
+                            <span id="canvas-bg-value" class="text-sm font-mono text-gray-500">#ffffff</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Shape Properties -->
+                <div id="props-shape" class="props-content hidden space-y-4">
+                    <div>
+                        <label class="text-xs text-gray-500 block mb-2">Fill Color</label>
+                        <div class="flex items-center gap-3">
+                            <input type="color" id="shape-fill" value="#7B61FF" class="w-10 h-10">
+                            <span id="shape-fill-value" class="text-sm font-mono text-gray-500">#7B61FF</span>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="text-xs text-gray-500 block mb-2">Border Color</label>
+                        <div class="flex items-center gap-3">
+                            <input type="color" id="shape-stroke" value="#FFFFFF" class="w-10 h-10">
+                            <span id="shape-stroke-value" class="text-sm font-mono text-gray-500">#FFFFFF</span>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="text-xs text-gray-500 block mb-2">Border Width</label>
+                        <input type="range" id="shape-stroke-width" min="0" max="20" value="0" class="w-full">
+                        <span id="shape-stroke-width-value" class="text-xs text-gray-500">0px</span>
+                    </div>
+                    <div>
+                        <label class="text-xs text-gray-500 block mb-2">Opacity</label>
+                        <input type="range" id="shape-opacity" min="0" max="100" value="100" class="w-full">
+                        <span id="shape-opacity-value" class="text-xs text-gray-500">100%</span>
+                    </div>
+                    <div class="flex gap-2 mt-4">
+                        <button id="duplicate-shape"
+                            class="flex-1 btn-secondary py-2 rounded-lg text-sm text-liquid-mint hover:text-green-300 flex items-center justify-center gap-1">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                            </svg>
+                            Duplicate
+                        </button>
+                        <button id="delete-shape"
+                            class="flex-1 btn-secondary py-2 rounded-lg text-sm text-red-400 hover:text-red-300">
+                            Delete
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Text Properties -->
+                <div id="props-text" class="props-content hidden space-y-3">
+                    <div>
+                        <label class="text-xs text-gray-500 block mb-2">Font Family</label>
+                        <select id="text-font"
+                            class="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-liquid-purple transition-all">
+                            <optgroup label="Sans-Serif">
+                                <option value="Inter">Inter</option>
+                                <option value="Montserrat">Montserrat</option>
+                                <option value="Poppins">Poppins</option>
+                                <option value="Roboto">Roboto</option>
+                                <option value="Outfit">Outfit</option>
+                                <option value="Space Grotesk">Space Grotesk</option>
+                            </optgroup>
+                            <optgroup label="Display">
+                                <option value="Bebas Neue">Bebas Neue</option>
+                                <option value="Oswald">Oswald</option>
+                                <option value="Righteous">Righteous</option>
+                            </optgroup>
+                            <optgroup label="Serif">
+                                <option value="Playfair Display">Playfair Display</option>
+                                <option value="Georgia">Georgia</option>
+                            </optgroup>
+                            <optgroup label="System">
+                                <option value="Arial">Arial</option>
+                                <option value="Courier New">Courier New</option>
+                            </optgroup>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="text-xs text-gray-500 block mb-2">Font Size</label>
+                        <input type="range" id="text-size" min="12" max="200" value="48" class="w-full">
+                        <span id="text-size-value" class="text-xs text-gray-500">48px</span>
+                    </div>
+                    <div class="flex gap-2">
+                        <button id="text-bold"
+                            class="flex-1 btn-secondary py-2 rounded-lg text-sm font-bold transition-all">B</button>
+                        <button id="text-italic"
+                            class="flex-1 btn-secondary py-2 rounded-lg text-sm italic transition-all">I</button>
+                        <button id="text-underline"
+                            class="flex-1 btn-secondary py-2 rounded-lg text-sm underline transition-all">U</button>
+                    </div>
+                    <!-- Text Case -->
+                    <div>
+                        <label class="text-xs text-gray-500 block mb-2">Text Case</label>
+                        <div class="flex gap-1">
+                            <button id="text-uppercase"
+                                class="flex-1 btn-secondary py-1.5 rounded-lg text-[10px] transition-all"
+                                title="UPPERCASE">AA</button>
+                            <button id="text-lowercase"
+                                class="flex-1 btn-secondary py-1.5 rounded-lg text-[10px] transition-all"
+                                title="lowercase">aa</button>
+                            <button id="text-capitalize"
+                                class="flex-1 btn-secondary py-1.5 rounded-lg text-[10px] transition-all"
+                                title="Capitalize">Aa</button>
+                            <button id="text-normal-case"
+                                class="flex-1 btn-secondary py-1.5 rounded-lg text-[10px] transition-all"
+                                title="Normal">Ab</button>
+                        </div>
+                    </div>
+                    <!-- Text Alignment -->
+                    <div class="flex gap-2">
+                        <button class="text-align flex-1 btn-secondary py-2 rounded-lg text-sm transition-all"
+                            data-align="left">
+                            <svg class="w-4 h-4 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M4 6h16M4 12h10M4 18h14" />
+                            </svg>
+                        </button>
+                        <button class="text-align flex-1 btn-secondary py-2 rounded-lg text-sm transition-all"
+                            data-align="center">
+                            <svg class="w-4 h-4 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M4 6h16M7 12h10M5 18h14" />
+                            </svg>
+                        </button>
+                        <button class="text-align flex-1 btn-secondary py-2 rounded-lg text-sm transition-all"
+                            data-align="right">
+                            <svg class="w-4 h-4 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M4 6h16M10 12h10M6 18h14" />
+                            </svg>
+                        </button>
+                    </div>
+                    <div>
+                        <label class="text-xs text-gray-500 block mb-2">Text Color</label>
+                        <div class="flex items-center gap-3">
+                            <input type="color" id="text-color" value="#FFFFFF" class="w-10 h-10">
+                            <span id="text-color-value" class="text-sm font-mono text-gray-500">#FFFFFF</span>
+                        </div>
+                    </div>
+                    <!-- Letter Spacing -->
+                    <div>
+                        <label class="text-xs text-gray-500 block mb-2">Letter Spacing (Tracking)</label>
+                        <input type="range" id="text-letter-spacing" min="-50" max="200" value="0" class="w-full">
+                        <span id="text-letter-spacing-value" class="text-xs text-gray-500">0</span>
+                    </div>
+                    <!-- Line Height -->
+                    <div>
+                        <label class="text-xs text-gray-500 block mb-2">Line Height</label>
+                        <input type="range" id="text-line-height" min="50" max="250" value="100" class="w-full">
+                        <span id="text-line-height-value" class="text-xs text-gray-500">1.0</span>
+                    </div>
+                    <!-- Text Effects -->
+                    <div>
+                        <label class="text-xs text-gray-500 block mb-2">Text Effects</label>
+                        <div class="space-y-2">
+                            <div class="flex items-center gap-2">
+                                <input type="checkbox" id="text-shadow"
+                                    class="w-4 h-4 rounded bg-gray-100 border-gray-300">
+                                <label for="text-shadow" class="text-sm">Shadow</label>
+                                <input type="color" id="text-shadow-color" value="#000000" class="w-6 h-6 ml-auto">
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <input type="checkbox" id="text-glow"
+                                    class="w-4 h-4 rounded bg-gray-100 border-gray-300">
+                                <label for="text-glow" class="text-sm">Glow</label>
+                                <input type="color" id="text-glow-color" value="#7B61FF" class="w-6 h-6 ml-auto">
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="text-xs text-gray-500 block mb-2">Opacity</label>
+                        <input type="range" id="text-opacity" min="0" max="100" value="100" class="w-full">
+                        <span id="text-opacity-value" class="text-xs text-gray-500">100%</span>
+                    </div>
+                    <div class="flex gap-2 mt-4">
+                        <button id="duplicate-text"
+                            class="flex-1 btn-secondary py-2 rounded-lg text-sm text-liquid-mint hover:text-green-300 flex items-center justify-center gap-1">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                            </svg>
+                            Duplicate
+                        </button>
+                        <button id="delete-text"
+                            class="flex-1 btn-secondary py-2 rounded-lg text-sm text-red-400 hover:text-red-300">
+                            Delete
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Image Properties -->
+                <div id="props-image" class="props-content hidden space-y-4">
+                    <div>
+                        <label class="text-xs text-gray-500 block mb-2">Opacity</label>
+                        <input type="range" id="image-opacity" min="0" max="100" value="100" class="w-full">
+                        <span id="image-opacity-value" class="text-xs text-gray-500">100%</span>
+                    </div>
+                    <div>
+                        <label class="text-xs text-gray-500 block mb-2">Scale</label>
+                        <input type="range" id="image-scale" min="10" max="300" value="100" class="w-full">
+                        <span id="image-scale-value" class="text-xs text-gray-500">100%</span>
+                    </div>
+                    <div>
+                        <label class="text-xs text-gray-500 block mb-2">Rotation</label>
+                        <input type="range" id="image-rotation" min="0" max="360" value="0" class="w-full">
+                        <span id="image-rotation-value" class="text-xs text-gray-500">0°</span>
+                    </div>
+                    <div class="flex gap-2 mt-4">
+                        <button id="duplicate-image"
+                            class="flex-1 btn-secondary py-2 rounded-lg text-sm text-liquid-mint hover:text-green-300 flex items-center justify-center gap-1">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                            </svg>
+                            Duplicate
+                        </button>
+                        <button id="delete-image"
+                            class="flex-1 btn-secondary py-2 rounded-lg text-sm text-red-400 hover:text-red-300">
+                            Delete
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
